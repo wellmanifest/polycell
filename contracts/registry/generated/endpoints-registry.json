@@ -1,0 +1,196 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "customer.validate",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://customer.validate"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "customer.validate.grpc",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://customer.validate.grpc"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "customer.validate.mcp",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://customer.validate.mcp"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "notify.render",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://notify.render"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "notify.render.grpc",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://notify.render.grpc"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "notify.render.mcp",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://notify.render.mcp"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "pricing.quote",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://pricing.quote"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "pricing.quote.grpc",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://pricing.quote.grpc"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "pricing.quote.mcp",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://pricing.quote.mcp"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "process.checkout",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://process.checkout"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "shipping.cost",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://shipping.cost"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "shipping.cost.grpc",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://shipping.cost.grpc"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "shipping.cost.mcp",
+      "source_id": "POLYCELL_ENDPOINTS",
+      "source_kind": "poa-process",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-endpoints"
+      ],
+      "uri": "poa-process://shipping.cost.mcp"
+    }
+  ],
+  "entry_count": 13,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "POLYCELL_ENDPOINTS_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "contracts/registry/polycell.registry.policy",
+  "spec_sha256": "sha256:8ac6d1765ce7e195f5836b02510f45212bf6047fd6c7ccb4ca3988c23614a825",
+  "target_schema": "wellmanifest.poa/registry/v1",
+  "ttl": null
+}

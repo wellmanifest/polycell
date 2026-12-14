@@ -1,0 +1,74 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "gateway",
+      "name": "Polycell Gateway (REST/NL/MCP/proces POA)",
+      "source_id": "POLYCELL_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-services"
+      ],
+      "uri": "soa-service://gateway"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "host-python",
+      "name": "Cell host Python",
+      "source_id": "POLYCELL_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-services"
+      ],
+      "uri": "soa-service://host-python"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "host-rust",
+      "name": "Cell host Rust",
+      "source_id": "POLYCELL_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-services"
+      ],
+      "uri": "soa-service://host-rust"
+    },
+    {
+      "content_sha256": "sha256:ceb6aa7aab9fdb32b1227b4eda5a9f8335499ae003e7609a01da8889d813f225",
+      "effects": [
+        "read"
+      ],
+      "id": "host-ts",
+      "name": "Cell host TypeScript",
+      "source_id": "POLYCELL_SERVICES",
+      "source_kind": "soa-service",
+      "source_path": "gen/registry.json",
+      "tags": [
+        "source:polycell-services"
+      ],
+      "uri": "soa-service://host-ts"
+    }
+  ],
+  "entry_count": 4,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "POLYCELL_SERVICES_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "contracts/registry/polycell.registry.policy",
+  "spec_sha256": "sha256:8ac6d1765ce7e195f5836b02510f45212bf6047fd6c7ccb4ca3988c23614a825",
+  "target_schema": "wellmanifest.scope/service-catalog/v1",
+  "ttl": null
+}
