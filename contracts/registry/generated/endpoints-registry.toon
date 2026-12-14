@@ -1,0 +1,15 @@
+# wellmanifest.registry/toon@1 projection=POLYCELL_ENDPOINTS_V1 schema=wellmanifest.poa/registry/v1
+entries[13]{id,uri,source_kind,effects}:
+  customer.validate,poa-process://customer.validate,poa-process,read
+  customer.validate.grpc,poa-process://customer.validate.grpc,poa-process,read
+  customer.validate.mcp,poa-process://customer.validate.mcp,poa-process,read
+  notify.render,poa-process://notify.render,poa-process,read
+  notify.render.grpc,poa-process://notify.render.grpc,poa-process,read
+  notify.render.mcp,poa-process://notify.render.mcp,poa-process,read
+  pricing.quote,poa-process://pricing.quote,poa-process,read
+  pricing.quote.grpc,poa-process://pricing.quote.grpc,poa-process,read
+  pricing.quote.mcp,poa-process://pricing.quote.mcp,poa-process,read
+  process.checkout,poa-process://process.checkout,poa-process,read
+  shipping.cost,poa-process://shipping.cost,poa-process,read
+  shipping.cost.grpc,poa-process://shipping.cost.grpc,poa-process,read
+  shipping.cost.mcp,poa-process://shipping.cost.mcp,poa-process,read

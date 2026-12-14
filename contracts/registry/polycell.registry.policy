@@ -1,0 +1,59 @@
+DOCUMENT POLYCELL_API_REGISTRY
+VERSION 1
+LANGUAGE EN
+MODE STRICT
+PURPOSE "Declarative Policy DSL v1.1 compilation for wellmanifest/polycell services and endpoints"
+POLICY "wellmanifest.registry/policy/v1"
+
+SOURCE POLYCELL_SERVICES
+  KIND = "soa-service"
+  ADAPTER = "json-entries@v1"
+  COLLECTION_KEY = "services"
+  ROOTS = ["gen/registry.json"]
+  SYMLINKS = "forbid"
+  PIN_MODE = "content-sha256"
+END
+
+SOURCE POLYCELL_ENDPOINTS
+  KIND = "poa-process"
+  ADAPTER = "json-entries@v1"
+  COLLECTION_KEY = "endpoints"
+  ROOTS = ["gen/registry.json"]
+  SYMLINKS = "forbid"
+  PIN_MODE = "content-sha256"
+END
+
+PROJECTION POLYCELL_SERVICES_V1
+  SCHEMA = "wellmanifest.scope/service-catalog/v1"
+  FORMAT = "repo-json@1"
+  OUTPUT = "contracts/registry/generated/services-registry.json"
+  HASHES = ["artifactSha256", "semanticSha256"]
+  SORT_BY = ["id"]
+END
+
+PROJECTION POLYCELL_ENDPOINTS_V1
+  SCHEMA = "wellmanifest.poa/registry/v1"
+  FORMAT = "repo-json@1"
+  OUTPUT = "contracts/registry/generated/endpoints-registry.json"
+  ALSO_EMIT = ["toon@1"]
+  HASHES = ["artifactSha256", "semanticSha256"]
+  SORT_BY = ["id"]
+END
+
+RULE POLY-SEC-001 TYPE FORBIDDEN
+WHEN ENTRY.HAS_SECRET_LITERAL = TRUE OR ENTRY.IS_SYMLINK = TRUE
+FORBID INCLUDE
+DO RECORD REASON = "SECRET_OR_SYMLINK_FORBIDDEN"
+
+RULE POLY-SVC-001 TYPE REQUIRED
+WHEN ENTRY.HAS_SECRET_LITERAL = FALSE AND ENTRY.IS_SYMLINK = FALSE AND SOURCE.ID = "POLYCELL_SERVICES"
+DO INCLUDE TARGET = POLYCELL_SERVICES_V1 TAG = "source:polycell-services"
+
+RULE POLY-EP-001 TYPE REQUIRED
+WHEN ENTRY.HAS_SECRET_LITERAL = FALSE AND ENTRY.IS_SYMLINK = FALSE AND SOURCE.ID = "POLYCELL_ENDPOINTS"
+DO INCLUDE TARGET = POLYCELL_ENDPOINTS_V1 TAG = "source:polycell-endpoints"
+
+ASSERT UNIQUE(POLYCELL_SERVICES_V1, "id")
+ASSERT COUNT(POLYCELL_SERVICES_V1) >= 1
+ASSERT COUNT(POLYCELL_ENDPOINTS_V1) >= 1
+ASSERT ALL_HAVE(POLYCELL_SERVICES_V1, ["source_id", "content_sha256", "id", "uri"])
