@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -24,6 +25,20 @@ def _finite_float(token):
     return number
 
 
+# Distinct from /api/process/ so unupgraded gateways return 404 instead of matching legacy dispatch.
+_EXACT_PROCESS_PREFIX = "/api/process-exact/"
+_PLAN_HASH = re.compile(r"[0-9a-f]{64}")
+
+
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON field")
+        result[key] = value
+    return result
+
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code, obj, ctype="application/json"):
         body = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False, default=str).encode()
@@ -33,10 +48,11 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _body(self):
+    def _body(self, *, strict=False):
         n = int(self.headers.get("content-length", 0))
         return json.loads(self.rfile.read(n) or b"{}", parse_float=_finite_float,
-                          parse_constant=_finite_float) if n else {}
+                          parse_constant=_finite_float,
+                          object_pairs_hook=_unique_pairs if strict else None) if n else {}
 
     def _q(self):
         u = urlparse(self.path)
@@ -92,7 +108,8 @@ class H(BaseHTTPRequestHandler):
 
     def _post(self):
         path, q = self._q()
-        data = self._body()
+        exact = path.startswith(_EXACT_PROCESS_PREFIX)
+        data = self._body(strict=exact)
         if not isinstance(data, dict):
             return self._send(400, {"ok": False, "error": "expected JSON object"})
         tr = q.get("transport") or self.headers.get("x-wm-transport")
@@ -102,6 +119,21 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/invoke":
             r = core.invoke(data["urn"], data.get("input", {}), data.get("transport") or tr)
             return self._send(200 if r.get("ok") else 422, r)
+        if exact:
+            name = path.removeprefix(_EXACT_PROCESS_PREFIX)
+            expected = data.get("expected_plan_hash")
+            arguments = data.get("arguments")
+            if (
+                not name or "/" in name or set(data) != {"expected_plan_hash", "arguments"}
+                or not isinstance(expected, str) or not _PLAN_HASH.fullmatch(expected)
+                or not isinstance(arguments, dict)
+            ):
+                return self._send(400, {"ok": False, "error": "invalid exact process request"})
+            try:
+                result = core.run_process(name, arguments, tr, expected_plan_hash=expected)
+            except core.PlanChanged as exc:
+                return self._send(409, {"ok": False, "error": str(exc)})
+            return self._send(200 if result["ok"] else 422, result)
         if path.startswith("/api/process/"):
             r = core.run_process(path.split("/")[3], data, tr)
             return self._send(200 if r["ok"] else 422, r)
