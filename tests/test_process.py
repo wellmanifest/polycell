@@ -160,6 +160,20 @@ class ProcessGuardTests(unittest.TestCase):
         with patch.object(core, 'PROCESSES', {'probe': changed}):
             self.assertEqual(original, core.plan('probe', 'grpc')['plan_hash'])
 
+    def test_exact_hash_is_checked_before_dispatch_or_persistence(self):
+        expected = core.plan("probe", "http")["plan_hash"]
+        self.process["output"] = {"changed": True}
+        with self.assertRaises(core.PlanChanged):
+            core.run_process("probe", {}, "http", expected_plan_hash=expected)
+        self.dispatch.assert_not_called()
+        self.database.insert.assert_not_called()
+        self.dispatch.return_value = {"ok": True, "output": {"value": True}}
+        current = core.plan("probe", "http")["plan_hash"]
+        result = core.run_process("probe", {}, "http", expected_plan_hash=current)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["receipt"]["plan_hash"], current)
+        self.assertEqual(self.dispatch.call_count, 2)
+
     def test_execution_uses_the_definition_that_was_planned(self):
         planned = core.plan('probe', 'http')['plan_hash']
         def dispatch(*args):

@@ -159,6 +159,86 @@ class HTTPTests(unittest.TestCase):
     def test_unknown_process_returns_structured_error(self):
         self.assertEqual(400, self.request("/api/process/missing", b"{}")[0])
         self.assertEqual(400, self.request("/api/process/missing/plan")[0])
+        self.assertEqual(400, self.request("/api/process-exact/missing", json.dumps({
+            "expected_plan_hash": "0" * 64, "arguments": {},
+        }).encode())[0])
+
+    def test_exact_process_route_enforces_plan_precondition_over_http(self):
+        from copy import deepcopy
+        from unittest.mock import Mock
+
+        urn = "urn:wm:cell:test:exact.probe:v1"
+        process = {
+            "schema": "poa.process/v1",
+            "process_ref": "poa://test.local/process/exact/v1",
+            "steps": [{"id": "echo", "capability_ref": urn, "input": {"tag": "v1"}}],
+            "output": {"effect": "$.steps.echo"},
+        }
+        dispatch = Mock(return_value={"ok": True, "output": {"tag": "ok"}})
+        database = Mock()
+        self.assertFalse("/api/process-exact/probe".startswith("/api/process/"))
+
+        with (
+            patch.object(core, "PROCESSES", {"probe": deepcopy(process)}),
+            patch.object(core, "CELLS", {urn: {"owner": "python", "contract": "c1"}}),
+            patch.object(core, "DEFAULT_TRANSPORT", "http"),
+            patch.object(core, "invoke", dispatch),
+            patch.object(core, "db", return_value=database),
+            patch.object(core, "log"),
+        ):
+            plan_status, plan = self.request("/api/process/probe/plan?transport=http")
+            self.assertEqual(200, plan_status)
+            plan_hash = plan["plan_hash"]
+
+            # Invalid payloads and duplicate JSON keys fail closed with 400 before dispatch.
+            invalid_bodies = [
+                b"{}",
+                json.dumps({"expected_plan_hash": "short", "arguments": {}}).encode(),
+                json.dumps({"expected_plan_hash": "A" * 64, "arguments": {}}).encode(),
+                json.dumps({"expected_plan_hash": plan_hash, "arguments": []}).encode(),
+                json.dumps({"expected_plan_hash": plan_hash, "arguments": {}, "extra": 1}).encode(),
+                b'{"expected_plan_hash":"' + b"0" * 64 + b'","expected_plan_hash":"' + b"f" * 64 + b'","arguments":{}}',
+                b'{"expected_plan_hash":"' + plan_hash.encode() + b'","arguments":{"x":NaN}}',
+            ]
+            for raw in invalid_bodies:
+                with self.subTest(raw=raw):
+                    status, reply = self.request("/api/process-exact/probe?transport=http", raw)
+                    self.assertEqual(400, status, reply)
+                    self.assertFalse(reply["ok"])
+            self.assertEqual(400, self.request("/api/process-exact/probe/extra?transport=http", json.dumps({
+                "expected_plan_hash": plan_hash, "arguments": {},
+            }).encode())[0])
+            dispatch.assert_not_called()
+            database.insert.assert_not_called()
+
+            # Mutating the live definition after planning returns 409 with zero dispatch or writes.
+            core.PROCESSES["probe"]["steps"][0]["input"]["tag"] = "v2"
+            drift_status, drift_reply = self.request(
+                "/api/process-exact/probe?transport=http",
+                json.dumps({"expected_plan_hash": plan_hash, "arguments": {}}).encode(),
+            )
+            self.assertEqual(409, drift_status, drift_reply)
+            self.assertIn("before dispatch", drift_reply["error"])
+            dispatch.assert_not_called()
+            database.insert.assert_not_called()
+
+            # Matching fresh plan hash executes once and persists receipt bound to refreshed hash.
+            fresh_status, fresh_plan = self.request("/api/process/probe/plan?transport=http")
+            self.assertEqual(200, fresh_status)
+            ok_status, ok_reply = self.request(
+                "/api/process-exact/probe?transport=http",
+                json.dumps({"expected_plan_hash": fresh_plan["plan_hash"], "arguments": {}}).encode(),
+            )
+            self.assertEqual(200, ok_status, ok_reply)
+            self.assertTrue(ok_reply["ok"])
+            self.assertEqual(fresh_plan["plan_hash"], ok_reply["receipt"]["plan_hash"])
+            self.assertEqual(1, dispatch.call_count)
+            self.assertEqual(1, database.insert.call_count)
+
+            # Unpinned legacy route remains compatible for existing callers.
+            legacy_status, legacy_reply = self.request("/api/process/probe?transport=http", b"{}")
+            self.assertEqual(200, legacy_status, legacy_reply)
+            self.assertEqual(2, dispatch.call_count)
 
     def test_invalid_limit_returns_structured_error(self):
         self.assertEqual(400, self.request("/api/invocations?limit=invalid")[0])

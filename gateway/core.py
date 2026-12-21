@@ -211,12 +211,25 @@ def _plan(p: dict, tr: str) -> dict:
     return body
 
 
-def run_process(name: str, data: dict, tr: str | None = None) -> dict:
+class PlanChanged(ValueError):
+    """The selected execution snapshot differs from the caller's plan (POA-PLAN-002 precondition)."""
+
+
+def run_process(
+    name: str, data: dict, tr: str | None = None, *, expected_plan_hash: str | None = None,
+) -> dict:
+    """Execute a process snapshot; when expected_plan_hash is given, fail closed before dispatch or persistence.
+
+    Preserves Polycell's current plan_hash wire format (POA-PLAN-002 precondition).
+    Canonical POA interchange, grant admission, and replay control remain separate contracts.
+    """
     tr = tr or DEFAULT_TRANSPORT
     if problem := _json_error(data):
         raise ValueError("input JSON: " + problem)
     p = deepcopy(PROCESSES[name])
     pl = _plan(p, tr)
+    if expected_plan_hash is not None and pl["plan_hash"] != expected_plan_hash:
+        raise PlanChanged("process plan changed before dispatch")
     trace_id = uuid.uuid4().hex[:16]
     ctx = {**data, "steps": {}}
     receipt = {"schema": "poa.receipt/v1", "process_ref": p["process_ref"], "plan_hash": pl["plan_hash"],
