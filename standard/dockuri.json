@@ -1,0 +1,174 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-polycell",
+  "repository": "https://github.com/wellmanifest/polycell",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "polycell_conformance_run",
+      "name": "polycell_conformance_run",
+      "uri": "proc://wellmanifest-polycell/conformance/run/v1",
+      "desc": "Run read-only Polycell v1 contract and purity conformance checks against a repository root.",
+      "effects": ["read"],
+      "runtimeRef": "standard/conformance.py:run",
+      "tags": ["polycell", "conformance", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string", "minLength": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["findings"],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "severity", "message"],
+              "properties": {
+                "code": {"type": "string"},
+                "severity": {"type": "string"},
+                "message": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "polycell_interface_hash",
+      "name": "polycell_interface_hash",
+      "uri": "proc://wellmanifest-polycell/conformance/interface-hash/v1",
+      "desc": "Compute the deterministic 12-hex interface hash of a Polycell cell contract object.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/conformance.py:interface_hash",
+      "tags": ["polycell", "conformance", "hash"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["raw"],
+        "properties": {
+          "raw": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hash"],
+        "properties": {
+          "hash": {"type": "string", "pattern": "^[0-9a-f]{12}$"}
+        }
+      }
+    },
+    {
+      "id": "polycell_has_forbidden_io",
+      "name": "polycell_has_forbidden_io",
+      "uri": "proc://wellmanifest-polycell/purity/has-forbidden-io/v1",
+      "desc": "Statically check whether a Python, TypeScript, or Rust cell source contains forbidden I/O.",
+      "effects": ["pure"],
+      "runtimeRef": "tools/polycell/purity.py:has_forbidden_io",
+      "tags": ["polycell", "purity", "static-analysis"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extension", "source"],
+        "properties": {
+          "extension": {"type": "string", "enum": ["py", "ts", "rs"]},
+          "source": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["has_forbidden_io"],
+        "properties": {
+          "has_forbidden_io": {"type": "boolean"}
+        }
+      }
+    },
+    {
+      "id": "polycell_guard_matches",
+      "name": "polycell_guard_matches",
+      "uri": "proc://wellmanifest-polycell/guards/matches/v1",
+      "desc": "Evaluate a strict JSON process guard expression ($.path == value) against a context object.",
+      "effects": ["pure"],
+      "runtimeRef": "tools/polycell/guards.py:guard_matches",
+      "tags": ["polycell", "guards", "evaluate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expression", "context"],
+        "properties": {
+          "expression": {"type": "string"},
+          "context": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["matched"],
+        "properties": {
+          "matched": {"type": "boolean"}
+        }
+      }
+    },
+    {
+      "id": "polycell_outputs_equal",
+      "name": "polycell_outputs_equal",
+      "uri": "proc://wellmanifest-polycell/comparison/outputs-equal/v1",
+      "desc": "Compare two structured Polycell cell output payloads using strict JSON type-preserving equality.",
+      "effects": ["pure"],
+      "runtimeRef": "tools/polycell/comparison.py:outputs_equal",
+      "tags": ["polycell", "comparison", "parity"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["left", "right"],
+        "properties": {
+          "left": {"type": "object"},
+          "right": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["equal"],
+        "properties": {
+          "equal": {"type": "boolean"}
+        }
+      }
+    },
+    {
+      "id": "polycell_inventory_src",
+      "name": "polycell_inventory_src",
+      "uri": "proc://wellmanifest-polycell/adopt/inventory-src/v1",
+      "desc": "Build a read-only AST inventory of candidate Python functions under a source directory.",
+      "effects": ["read"],
+      "runtimeRef": "tools/polycell/adopt.py:inventory_src",
+      "tags": ["polycell", "adopt", "inventory"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src"],
+        "properties": {
+          "src": {"type": "string", "minLength": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["inventory"],
+        "properties": {
+          "inventory": {"type": "object"}
+        }
+      }
+    }
+  ]
+}
